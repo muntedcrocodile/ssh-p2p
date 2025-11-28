@@ -1,0 +1,4 @@
+aiortc
+fastapi
+uvicorn[standard]
+websockets

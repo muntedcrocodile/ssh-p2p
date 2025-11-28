@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  signaling:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - SIGNALING_HOST
+      - SIGNALING_PORT=8000
+      - SIGNALING_SCHEME=ws
+      - TURN_URL
+      - TURN_USERNAME
+      - TURN_PASSWORD
+      - SIGNALING_API_KEY
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # coturn:
+  #   image: coturn/coturn:4.6.3      # pin to the current stable tag
+  #   container_name: coturn
+  #   restart: unless-stopped
+  #   ports:
+  #     # STUN/TURN
+  #     - "3478:3478"
+  #     - "3478:3478/udp"
+  #     # TLS-TURN
+  #     - "5349:5349"
+  #     - "5349:5349/udp"
+  #     # RTP/RTCP relays (adjust range if you need fewer ports)
+  #     - "49152-65535:49152-65535/udp"
+  #   environment:
+  #     # Auto-detect public IP so you don’t have to hard-code it
+  #     DETECT_EXTERNAL_IP: "yes"
+  #     # Secure long-term credentials (generate once; keep secret)
+  #     STATIC_AUTH_SECRET: "${TURN_STATIC_AUTH_SECRET}"
+  #   volumes:
+  #     # Bind your custom conf + persistent database & logs
+  #     - "./turnserver.conf:/etc/coturn/turnserver.conf:ro"
+  #     - "./data/coturn/:/var/lib/coturn"
+  #     # - "coturn-logs:/var/log"
+  #   # Use host networking if you prefer not to publish individual ports
+  #   # network_mode: "host"
+
