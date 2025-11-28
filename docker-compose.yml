@@ -1,10 +1,10 @@
 version: '3.8'
 
 services:
-  signaling:
+  ssh_p2p_signaling:
     build: .
-    ports:
-      - "8000:8000"
+    # ports:
+    #   - "8000:8000"
     environment:
       - SIGNALING_HOST
       - SIGNALING_PORT=8000
@@ -19,6 +19,22 @@ services:
       timeout: 10s
       retries: 3
     restart: unless-stopped
+
+  ssh_p2p_peer:
+    build: .
+    command: ["sh", "-c", "python peer.py --listen --uuid ${PEER_UUID:-server1} --port ${PEER_PORT:-22}"]
+    network_mode: host
+    environment:
+      - SIGNALING_HOST
+      - SIGNALING_PORT=8000
+      - SIGNALING_SCHEME=ws
+      - TURN_URL
+      - TURN_USERNAME
+      - TURN_PASSWORD
+      - SIGNALING_API_KEY
+    restart: unless-stopped
+    depends_on:
+      - ssh_p2p_signaling
 
   # coturn:
   #   image: coturn/coturn:4.6.3      # pin to the current stable tag
